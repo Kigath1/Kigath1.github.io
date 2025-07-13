@@ -51,43 +51,76 @@ window.addEventListener('scroll', () => {
 // Contact form handling
 const contactForm = document.getElementById('contactForm');
 
-contactForm.addEventListener('submit', function(e) {
-    e.preventDefault();
+if (contactForm) {
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get form data
+        const formData = new FormData(contactForm);
+        const name = formData.get('name');
+        const email = formData.get('email');
+        const subject = formData.get('subject');
+        const message = formData.get('message');
+        
+        // Simple validation
+        if (!name || !email || !subject || !message) {
+            alert('Please fill in all fields.');
+            return;
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert('Please enter a valid email address.');
+            return;
+        }
+        
+        // Simulate form submission
+        const submitButton = contactForm.querySelector('button[type="submit"]');
+        const originalText = submitButton.textContent;
+        
+        submitButton.textContent = 'Sending...';
+        submitButton.disabled = true;
+        
+        // Simulate API call delay
+        setTimeout(() => {
+            alert('Thank you for your message! I\'ll get back to you soon.');
+            contactForm.reset();
+            submitButton.textContent = originalText;
+            submitButton.disabled = false;
+        }, 2000);
+    });
+}
+
+// Image Loading Solution
+document.addEventListener('DOMContentLoaded', function() {
+    const profileImg = document.querySelector('.profile-img');
     
-    // Get form data
-    const formData = new FormData(contactForm);
-    const name = formData.get('name');
-    const email = formData.get('email');
-    const subject = formData.get('subject');
-    const message = formData.get('message');
-    
-    // Simple validation
-    if (!name || !email || !subject || !message) {
-        alert('Please fill in all fields.');
-        return;
+    // Ensure image container maintains space
+    const heroImage = document.querySelector('.hero-image');
+    if (heroImage) {
+        heroImage.style.minHeight = '300px';
+        heroImage.style.backgroundColor = '#f0f4f8';
     }
-    
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-        alert('Please enter a valid email address.');
-        return;
+
+    // Fallback image source
+    if (profileImg) {
+        profileImg.onerror = function() {
+            this.src = 'https://placehold.co/300x300/2563eb/ffffff?text=DK';
+            this.alt = 'Dennis Kigathi Placeholder';
+        };
+
+        // Force load the image
+        if (profileImg.complete) {
+            profileImg.style.opacity = '1';
+        } else {
+            profileImg.style.opacity = '0';
+            profileImg.style.transition = 'opacity 0.5s ease';
+            profileImg.onload = function() {
+                this.style.opacity = '1';
+            };
+        }
     }
-    
-    // Simulate form submission
-    const submitButton = contactForm.querySelector('button[type="submit"]');
-    const originalText = submitButton.textContent;
-    
-    submitButton.textContent = 'Sending...';
-    submitButton.disabled = true;
-    
-    // Simulate API call delay
-    setTimeout(() => {
-        alert('Thank you for your message! I\'ll get back to you soon.');
-        contactForm.reset();
-        submitButton.textContent = originalText;
-        submitButton.disabled = false;
-    }, 2000);
 });
 
 // Intersection Observer for animations
@@ -128,17 +161,21 @@ function typeWriter(element, text, speed = 100) {
 // Initialize typing effect when page loads
 window.addEventListener('load', () => {
     const heroSubtitle = document.querySelector('.hero-subtitle');
-    const originalText = heroSubtitle.textContent;
-    typeWriter(heroSubtitle, originalText, 50);
+    if (heroSubtitle) {
+        const originalText = heroSubtitle.textContent;
+        typeWriter(heroSubtitle, originalText, 50);
+    }
 });
 
 // Navbar background change on scroll
 window.addEventListener('scroll', () => {
     const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 100) {
-        navbar.style.background = 'rgba(255, 255, 255, 0.98)';
-    } else {
-        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+    if (navbar) {
+        if (window.scrollY > 100) {
+            navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+        } else {
+            navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+        }
     }
 });
 
@@ -194,66 +231,6 @@ document.querySelectorAll('.project-card').forEach(card => {
     card.addEventListener('mouseleave', function() {
         this.style.transform = 'translateY(0) scale(1)';
     });
-});
-
-// Challenge card expand/collapse functionality
-document.querySelectorAll('.challenge-card').forEach(card => {
-    const header = card.querySelector('.challenge-header');
-    const content = card.querySelector('.challenge-content');
-    
-    // Initially collapse content on mobile
-    if (window.innerWidth <= 768) {
-        content.style.maxHeight = '200px';
-        content.style.overflow = 'hidden';
-        
-        const expandBtn = document.createElement('button');
-        expandBtn.textContent = 'Read More';
-        expandBtn.className = 'expand-btn';
-        expandBtn.style.cssText = `
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            margin-top: 1rem;
-            cursor: pointer;
-            font-size: 0.9rem;
-        `;
-        
-        card.appendChild(expandBtn);
-        
-        expandBtn.addEventListener('click', () => {
-            if (content.style.maxHeight === '200px') {
-                content.style.maxHeight = 'none';
-                expandBtn.textContent = 'Read Less';
-            } else {
-                content.style.maxHeight = '200px';
-                expandBtn.textContent = 'Read More';
-            }
-        });
-    }
-});
-
-// Lazy loading for images
-const images = document.querySelectorAll('img');
-const imageObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            img.style.opacity = '0';
-            img.style.transition = 'opacity 0.5s ease';
-            
-            img.onload = () => {
-                img.style.opacity = '1';
-            };
-            
-            imageObserver.unobserve(img);
-        }
-    });
-});
-
-images.forEach(img => {
-    imageObserver.observe(img);
 });
 
 // Add scroll progress indicator
