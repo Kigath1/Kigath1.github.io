@@ -4,12 +4,14 @@ const navMenu = document.getElementById('nav-menu');
 
 navToggle.addEventListener('click', () => {
     navMenu.classList.toggle('active');
+    navToggle.classList.toggle('active');
 });
 
 // Close mobile menu when clicking on a link
 document.querySelectorAll('.nav-link').forEach(link => {
     link.addEventListener('click', () => {
         navMenu.classList.remove('active');
+        navToggle.classList.remove('active');
     });
 });
 
@@ -48,47 +50,25 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// Contact form handling
+// Contact form: opens the visitor's email app with the message pre-filled
 const contactForm = document.getElementById('contactForm');
 
 if (contactForm) {
+    const status = document.getElementById('formStatus');
+    const show = (msg, type) => { status.textContent = msg; status.className = 'form-status ' + type; };
+
     contactForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        
-        // Get form data
-        const formData = new FormData(contactForm);
-        const name = formData.get('name');
-        const email = formData.get('email');
-        const subject = formData.get('subject');
-        const message = formData.get('message');
-        
-        // Simple validation
-        if (!name || !email || !subject || !message) {
-            alert('Please fill in all fields.');
-            return;
-        }
-        
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            alert('Please enter a valid email address.');
-            return;
-        }
-        
-        // Simulate form submission
-        const submitButton = contactForm.querySelector('button[type="submit"]');
-        const originalText = submitButton.textContent;
-        
-        submitButton.textContent = 'Sending...';
-        submitButton.disabled = true;
-        
-        // Simulate API call delay
-        setTimeout(() => {
-            alert('Thank you for your message! I\'ll get back to you soon.');
-            contactForm.reset();
-            submitButton.textContent = originalText;
-            submitButton.disabled = false;
-        }, 2000);
+        const fd = new FormData(contactForm);
+        const [name, email, subject, message] = ['name', 'email', 'subject', 'message'].map(k => (fd.get(k) || '').trim());
+
+        if (!name || !email || !subject || !message) return show('Please fill in all fields.', 'error');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show('Please enter a valid email address.', 'error');
+
+        const body = message + '\n\n- ' + name + ' (' + email + ')';
+        window.location.href = 'mailto:dennismuroki712@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        show('Opening your email app. If nothing opens, email me at dennismuroki712@gmail.com.', 'success');
+        contactForm.reset();
     });
 }
 
@@ -121,25 +101,6 @@ document.addEventListener('DOMContentLoaded', function() {
             };
         }
     }
-});
-
-// Intersection Observer for animations
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in-up');
-        }
-    });
-}, observerOptions);
-
-// Observe elements for animation
-document.querySelectorAll('.project-card, .challenge-card, .cert-item, .skill-category').forEach(el => {
-    observer.observe(el);
 });
 
 // Typing effect for hero subtitle
@@ -222,17 +183,6 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-// Project card hover effects
-document.querySelectorAll('.project-card').forEach(card => {
-    card.addEventListener('mouseenter', function() {
-        this.style.transform = 'translateY(-10px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', function() {
-        this.style.transform = 'translateY(0) scale(1)';
-    });
-});
-
 // Add scroll progress indicator
 const progressBar = document.createElement('div');
 progressBar.style.cssText = `
@@ -253,3 +203,6 @@ window.addEventListener('scroll', () => {
 });
 
 console.log('Portfolio website loaded successfully! 🚀');
+
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
